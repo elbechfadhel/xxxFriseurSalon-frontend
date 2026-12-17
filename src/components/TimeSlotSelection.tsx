@@ -12,6 +12,10 @@ interface TimeSlotSelectionProps {
     selectedEmployeeId: string | null;
     onSlotSelected: (dateTimeISO: string | null) => void;
     resetTrigger: number;
+    /** Bumped when the server says the slots changed: reload them, keep the selection */
+    refreshTrigger?: number;
+    /** The selected slot was booked by someone else in the meantime */
+    onSlotTaken?: () => void;
 }
 
 const TimeSlotSelection: React.FC<TimeSlotSelectionProps> = ({
@@ -19,6 +23,8 @@ const TimeSlotSelection: React.FC<TimeSlotSelectionProps> = ({
                                                                  selectedEmployeeId,
                                                                  onSlotSelected,
                                                                  resetTrigger,
+                                                                 refreshTrigger = 0,
+                                                                 onSlotTaken,
                                                              }) => {
     const { t } = useTranslation();
     const [slots, setSlots] = useState<Slot[]>([]);
@@ -93,7 +99,16 @@ const TimeSlotSelection: React.FC<TimeSlotSelectionProps> = ({
         if (selectedEmployeeId) {
             fetchReservations();
         }
-    }, [selectedDate, selectedEmployeeId, resetTrigger]);
+    }, [selectedDate, selectedEmployeeId, resetTrigger, refreshTrigger]);
+
+    // The selected slot was booked by someone else in the meantime (live update)
+    useEffect(() => {
+        if (!selectedSlotId) return;
+        const slot = slots.find((s) => s.id === selectedSlotId);
+        if (!slot || slot.isAvailable) return;
+        setSelectedSlotId(null);
+        onSlotTaken?.();
+    }, [slots, selectedSlotId, onSlotTaken]);
 
     useEffect(() => {
         setSelectedSlotId(null);

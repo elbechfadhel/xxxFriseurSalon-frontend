@@ -1,4 +1,5 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { useAvailabilityEvents } from '../lib/realtime';
 import 'react-datepicker/dist/react-datepicker.css';
 import 'react-calendar/dist/Calendar.css';
 import TimeSlotSelection from '@/components/TimeSlotSelection';
@@ -79,6 +80,25 @@ const BookingPage: React.FC = () => {
 
     const selectedAbsence =
         selectedEmployee && selectedDate ? findAbsence(absences, selectedEmployee, selectedDate) : undefined;
+
+    // Live updates: another customer (website or app) booked or freed a slot
+    const [refreshTrigger, setRefreshTrigger] = useState(0);
+    const selectedEmployeeRef = useRef(selectedEmployee);
+    selectedEmployeeRef.current = selectedEmployee;
+    useAvailabilityEvents(
+        useCallback((changedEmployeeId?: string) => {
+            if (changedEmployeeId && changedEmployeeId !== selectedEmployeeRef.current) return;
+            setRefreshTrigger((n) => n + 1);
+        }, [])
+    );
+    const onSlotTaken = useCallback(() => {
+        setNotification(
+            t('slotJustTaken', {
+                defaultValue: 'Dieser Termin wurde soeben gebucht. Bitte wähle einen anderen.',
+            }) as string
+        );
+        setNotificationType('error');
+    }, [t]);
 
     // A slot picked before switching to an absent barber/day must not be booked
     useEffect(() => {
@@ -336,6 +356,8 @@ const BookingPage: React.FC = () => {
                                     selectedEmployeeId={selectedEmployee}
                                     onSlotSelected={setSelectedDateTime}
                                     resetTrigger={resetTrigger}
+                                    refreshTrigger={refreshTrigger}
+                                    onSlotTaken={onSlotTaken}
                                 />
                             )}
                         </>
