@@ -77,28 +77,50 @@ const HomePage: React.FC = () => {
                 </div>
             </section>
 
-            {/* TESTIMONIALS */}
-            {/* QR CODE SECTION */}
-            <div
-                className="mt-6 flex flex-col items-center text-center space-y-4 md:space-y-0 md:flex-row md:items-center md:justify-center md:gap-8">
-                {/* Left: App Store badge + text */}
-                <div className="flex flex-col items-center text-center space-y-2">
-                    <img
-                        src="/images/app-store-badge.png"
-                        alt="Download on the App Store"
-                        className="w-32 md:w-40"
-                    />
-                    <img
-                        src="/images/qr-code-app.PNG"
-                        alt="App Store QR code"
-                        className="w-32 h-32 md:w-36 md:h-36 object-contain hover:scale-105 transition-transform"
-                    />
-                    {t('downloadOurApp')}
+            {/* APP DOWNLOAD SECTION: store badges + QR codes */}
+            <div className="mt-6 px-4 flex flex-col items-center text-center space-y-3">
+                <div className="flex flex-row items-start justify-center gap-6 md:gap-12">
+                    {/* App Store */}
+                    <div className="flex flex-col items-center space-y-2">
+                        <a
+                            href="https://apps.apple.com/us/app/xxxfriseursalon/id6752800702"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                        >
+                            <img
+                                src="/images/app-store-badge.png"
+                                alt="Download on the App Store"
+                                className="h-11 md:h-14 w-auto"
+                            />
+                        </a>
+                        <img
+                            src="/images/qr-code-app.PNG"
+                            alt="App Store QR code"
+                            className="w-32 h-32 md:w-36 md:h-36 object-contain hover:scale-105 transition-transform"
+                        />
+                    </div>
 
+                    {/* Google Play */}
+                    <div className="flex flex-col items-center space-y-2">
+                        <a
+                            href="https://play.google.com/store/apps/details?id=de.xxxfriseursalon.app"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                        >
+                            <img
+                                src="/images/google-play-badge.png"
+                                alt="Get it on Google Play"
+                                className="h-11 md:h-14 w-auto"
+                            />
+                        </a>
+                        <img
+                            src="/images/qr-code-google-play.png"
+                            alt="Google Play QR code"
+                            className="w-32 h-32 md:w-36 md:h-36 object-contain hover:scale-105 transition-transform"
+                        />
+                    </div>
                 </div>
-
-                {/* Right: QR code */}
-
+                <p>{t('downloadOurApp')}</p>
             </div>
 
 
